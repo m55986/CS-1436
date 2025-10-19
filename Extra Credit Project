@@ -1,0 +1,295 @@
+/*A program that displays a menu with the options to
+let the user add an item to the inventory, view all the items in inventory,
+calculate the total value of the items in inventory, or exit the program.*/
+
+#include <iostream>
+#include <string>
+#include <iomanip>
+#include <fstream>
+
+using namespace std;
+
+void addItem(string [], int [], double [], int);
+void displayInventory(string [], int [], double [], int);
+double calculateInventoryValue(int [], double []);
+
+//The maximum amount of items allowed in the inventory.
+
+const int MAX_ITEMS = 10;
+
+int main()
+{
+
+    int menuOption = 0;
+    string items[MAX_ITEMS] = {""};
+    int itemQuantities[MAX_ITEMS] = {0};
+    double itemPrices[MAX_ITEMS] = {0};
+    int numberOfItems = 0;
+    double inventoryValue = 0;
+    ifstream inputFile("Inventory.txt");
+
+    /*If the user has used the program before
+    and has previous stored data about their inventory then
+    the file Inventory.txt will be read and saved.*/
+
+    if (inputFile)
+    {
+
+        string header = "";
+        string itemName = "";
+        int itemQuantity = 0;
+        double itemPrice = 0;
+
+        //Read in the header from the file.
+
+        getline(inputFile, header);
+
+        //Read in the data stored in the file and save it to the arrays.
+
+        while (inputFile >> itemName >> itemQuantity >> itemPrice)
+        {
+
+            items[numberOfItems] = itemName;
+            itemQuantities[numberOfItems] = itemQuantity;
+            itemPrices[numberOfItems] = itemPrice;
+
+            numberOfItems++;
+
+        }
+
+        inputFile.close();
+
+    }
+
+    //Display the menu and have the user enter an option.
+
+    do
+    {
+
+        cout << "\t\tMenu\n"
+             << "(1) Add a new item to the inventory.\n"
+             << "(2) View all inventory items.\n"
+             << "(3) View the total value of the inventory.\n"
+             << "(4) Exit the program.\n";
+        cin >> menuOption;
+
+        switch (menuOption)
+        {
+
+            //Add a new item only if the number of items hasn't exceeded 10.
+
+            case 1:
+                if (numberOfItems != 10)
+                {
+
+                    addItem(items, itemQuantities, itemPrices, numberOfItems);
+                    numberOfItems++;
+
+                }
+                else
+                {
+
+                    cout << "You have reached the maximum number of items.\n";
+
+                }
+                break;
+
+            //Display the inventory in a table.
+
+            case 2:
+                displayInventory(items, itemQuantities, itemPrices,
+                                 numberOfItems);
+                break;
+
+            //Display the value of the inventory after calculation.
+
+            case 3:
+                inventoryValue = calculateInventoryValue(itemQuantities,
+                                                         itemPrices);
+                cout << "The total value of the items in inventory is "
+                     << fixed << setprecision(2)
+                     << '$' << inventoryValue << ".\n";
+                break;
+
+            //Exit out of the program.
+
+            case 4:
+                cout << "Exited out of program.\n";
+                break;
+
+            //Invalid menu option was entered and menu will be displayed again.
+
+            default:
+                cout << "Invalid menu option. Enter either a 1, 2, 3, or 4.\n";
+                break;
+
+        }
+
+    } while (menuOption != 4); //Allow user to access menu till they exit out.
+
+    //If the user has entered data about their inventory save it to a file.
+
+    if (numberOfItems != 0)
+    {
+
+        ofstream outputFile("Inventory.txt");
+
+        outputFile << left << setw(22) << "Item"
+                   << setw(22) << "Quantity"
+                   << "Price\n";
+
+        for (int iteration = 0; iteration < numberOfItems; iteration++)
+        {
+
+            outputFile << left << setw(22) << items[iteration]
+                       << setw(22) << itemQuantities[iteration]
+                       << itemPrices[iteration] << '\n';
+
+        }
+
+        outputFile.close();
+
+    }
+
+    return 0;
+
+}
+
+/*
+Definition of a function addItem.
+This function lets the user add an item to the inventory. It has them specify
+the item's name, quantity, and price.
+    Parameters:
+    inventoryItem - An array which holds all the names of the inventory items.
+    inventoryQuantity - An array which hold holds all the quantities of the
+                        items in inventory.
+    inventoryPrice - An array which holds all the prices of the items in
+                     inventory.
+    itemNumber - A counter which holds the number of items in inventory.
+*/
+
+void addItem(string inventoryItem[], int inventoryQuantity[],
+             double inventoryPrice[], int itemNumber)
+{
+
+    //Get the name of the item being added.
+
+    cout << "Name of item being added: ";
+    cin >> inventoryItem[itemNumber];
+
+    /*Get the quantity of the item being added
+    and make sure it is neither less than 1 nor more than 1000.*/
+
+    cout << "Quantity of " << inventoryItem[itemNumber] << ": ";
+    cin >> inventoryQuantity[itemNumber];
+
+    while (inventoryQuantity[itemNumber] > 1000 ||
+           inventoryQuantity[itemNumber] < 1)
+    {
+
+        cout << "The number of items must be within the range 1 - 1000.\n"
+            << "Quantity of " << inventoryItem[itemNumber] << ": ";
+        cin >> inventoryQuantity[itemNumber];
+
+    }
+
+    /*Get the price of the item being added
+    and make sure it is neither negative, zero, nor more than $10,000.*/
+
+    cout << "Price of " << inventoryItem[itemNumber] << ": ";
+    cin >> inventoryPrice[itemNumber];
+
+    while (inventoryPrice[itemNumber] <= 0 ||
+           inventoryPrice[itemNumber] > 10000)
+    {
+
+        cout << "The price of the item cannot be negative nor exceed $10,000.\n"
+             << "Price of " << inventoryItem[itemNumber] << ": ";
+        cin >> inventoryPrice[itemNumber];
+
+    }
+
+}
+
+/*
+Definition of a function displayInventory.
+This function displays the names of the items in the inventory
+along with their quantities and prices.
+    Parameters:
+    nameOfItems - An array which holds the names of the items in inventory.
+    quantityOfItems - An array which hold the quantities of the items in
+                      inventory.
+    priceOfItems - An array which holds all the prices of the items in
+                   inventory.
+    numberOfItems - A counter which holds the number of items in inventory.
+*/
+
+void displayInventory(string nameOfItems[], int quantityOfItems[],
+                      double priceOfItems[], int numberOfItems)
+{
+
+    if (numberOfItems == 0)
+    {
+
+        cout << "There are no items in inventory to display. "
+             << "Please enter in an item.\n";
+
+    }
+    else //Display the table.
+    {
+
+        //Only allow two decimal places for the prices of the items.
+
+        cout << fixed << setprecision(2);
+
+        //Print out the header for table.
+
+        cout << left << setw(15) << "Item"
+             << "|" << setw(15) << "Quantity"
+             << "|" << "Price\n"
+             << "---------------|---------------|---------------\n";
+
+        //Print out the data for the table.
+
+        for (int iteration = 0; iteration < numberOfItems; iteration++)
+        {
+
+            cout << left << setw(15) << nameOfItems[iteration]
+                 << "|" << setw(15) << quantityOfItems[iteration]
+                 << "|" << '$' << priceOfItems[iteration] << '\n'
+                 << "---------------|---------------|---------------\n";
+
+        }
+
+    }
+
+}
+
+/*
+Definition of a function calculateInventoryValue.
+This function calculates the total value of the items in inventory.
+    Parameters:
+    inventoryQuantity - An array which holds the number of each item in
+                        inventory.
+    inventoryPrice - An array which holds the price for each item in inventory.
+*/
+
+double calculateInventoryValue(int inventoryQuantity[], double inventoryPrice[])
+{
+
+    double inventoryValue = 0;
+
+    /*Find the total value for each item then
+    add it to the inventory total in a loop.*/
+
+    for (int iteration = 0; iteration < MAX_ITEMS; iteration++)
+    {
+
+        inventoryValue += inventoryQuantity[iteration] *
+                          inventoryPrice[iteration];
+
+    }
+
+    return inventoryValue;
+
+}
